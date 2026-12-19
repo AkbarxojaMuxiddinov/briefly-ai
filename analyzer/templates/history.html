@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tahlillar tarixi · Briefly</title>
+    <link rel="icon" href="{% static 'briefly/mark.svg' %}">
+    <link rel="stylesheet" href="{% static 'briefly/style.css' %}">
+    <script defer src="{% static 'briefly/ui.js' %}"></script>
+</head>
+<body class="history-page">
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="{% url 'home' %}"><img src="{% static 'briefly/mark.svg' %}" alt="">Briefly</a>
+            <nav class="main-nav" aria-label="Sahifalar">
+                <a href="{% url 'home' %}" data-icon="analyze">Tahlil</a>
+                <a href="{% url 'history-page' %}" data-icon="history">Tarix</a>
+            </nav>
+            <div class="account">
+                <span id="identity" hidden></span>
+                <button id="logout" hidden>Chiqish</button>
+                <a href="{% url 'login-page' %}">Kirish</a>
+                <a class="primary" href="{% url 'register-page' %}">Ro‘yxatdan o‘tish</a>
+            </div>
+        </div>
+    </header>
+    <main class="wrap">
+        <div class="intro">
+            <h1>Tahlillar tarixi</h1>
+            <p>Avvalgi xabarlar, vazifalar va savollarni qayta ko‘ring.</p>
+        </div>
+        <div class="filters">
+            <label class="field" data-icon="search">
+                <input type="search" id="search" aria-label="Tahlillarni qidirish" placeholder="Tahlillarni qidirish…">
+            </label>
+            <label class="field sort" data-icon="sort">
+                <select id="sort" aria-label="Sana bo‘yicha saralash">
+                    <option value="new">Avval yangilari</option>
+                    <option value="old">Avval eskilari</option>
+                </select>
+            </label>
+        </div>
+        <div class="records" id="records" aria-live="polite"></div>
+        <p class="footnote" id="total" role="status"></p>
+    </main>
+    <div class="toast" role="status" hidden></div>
+</body>
+</html>

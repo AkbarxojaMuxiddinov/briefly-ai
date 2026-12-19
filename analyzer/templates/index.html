@@ -1,0 +1,71 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buyurtma tahlili · Briefly</title>
+    <link rel="icon" href="{% static 'briefly/mark.svg' %}">
+    <link rel="stylesheet" href="{% static 'briefly/style.css' %}">
+    <script defer src="{% static 'briefly/ui.js' %}"></script>
+</head>
+<body class="analysis-page">
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="{% url 'home' %}"><img src="{% static 'briefly/mark.svg' %}" alt="">Briefly</a>
+            <nav class="main-nav" aria-label="Sahifalar">
+                <a href="{% url 'home' %}" data-icon="analyze">Tahlil</a>
+                <a href="{% url 'history-page' %}" data-icon="history">Tarix</a>
+            </nav>
+            <div class="account">
+                <span id="identity" hidden></span>
+                <button id="logout" hidden>Chiqish</button>
+                <a href="{% url 'login-page' %}">Kirish</a>
+                <a class="primary" href="{% url 'register-page' %}">Ro‘yxatdan o‘tish</a>
+            </div>
+        </div>
+    </header>
+    <main class="wrap">
+        <div class="intro">
+            <h1>Buyurtma tahlili</h1>
+            <p>AI yordamida mijoz xabarini aniq vazifalar va savollarga ajrating.</p>
+        </div>
+        <div class="workspace">
+            <section class="panel editor">
+                <div class="panel-head">
+                    <h2 id="input-label" data-icon="chat">Mijoz xabari</h2>
+                    <button class="example" data-icon="file">Namuna</button>
+                </div>
+                <textarea id="message" maxlength="5000" aria-labelledby="input-label" placeholder="Mijozdan kelgan xabarni shu yerga yozing yoki joylang…"></textarea>
+                <div class="tools">
+                    <button id="paste" data-icon="clipboard">Joylash</button>
+                    <span id="count">0 / 5 000</span>
+                    <button id="clear" data-icon="trash" aria-label="Xabarni tozalash" hidden></button>
+                </div>
+                <button class="primary wide" id="analyze" data-icon="spark">Tahlil qilish</button>
+            </section>
+            <section class="panel output" aria-labelledby="result-label">
+                <div class="panel-head">
+                    <h2 id="result-label" data-icon="layers">Tahlil natijasi</h2>
+                    <button id="copy" data-icon="copy" hidden>Nusxalash</button>
+                </div>
+                <div id="result" aria-live="polite">
+                    <div class="empty">
+                        <img src="{% static 'briefly/papers.svg' %}" alt="">
+                        <h3>Natija shu yerda ko‘rinadi</h3>
+                        <p>Xabarni kiriting va «Tahlil qilish»<br>tugmasini bosing.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <section class="recent">
+            <div class="section-head">
+                <h2>So‘nggi tahlillar</h2>
+                <a href="{% url 'history-page' %}" data-icon="arrow">Barchasini ko‘rish</a>
+            </div>
+            <div class="records" id="records" aria-live="polite"></div>
+        </section>
+    </main>
+    <div class="toast" role="status" hidden></div>
+</body>
+</html>

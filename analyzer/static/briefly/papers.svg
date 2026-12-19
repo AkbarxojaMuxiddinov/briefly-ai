@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 172" fill="none">
+    <defs>
+        <linearGradient id="back" x2=".75" y2=".95">
+            <stop stop-color="#9cbfff"/><stop offset=".5" stop-color="#618eff"/><stop offset="1" stop-color="#3061ff"/>
+        </linearGradient>
+        <linearGradient id="sheet" x1=".25" y1="0" x2=".8" y2="1">
+            <stop stop-color="white"/><stop offset=".55" stop-color="#f3f8ff"/><stop offset="1" stop-color="#d4e5ff"/>
+        </linearGradient>
+        <linearGradient id="blue" x1="0" y1="0" x2=".75" y2="1">
+            <stop stop-color="#90c6ff"/><stop offset=".52" stop-color="#477fff"/><stop offset="1" stop-color="#1f47ff"/>
+        </linearGradient>
+        <radialGradient id="haze"><stop stop-color="#aac8ff" stop-opacity=".7"/><stop offset="1" stop-color="#c9ddff" stop-opacity="0"/></radialGradient>
+        <filter id="shade" x="-50%" y="-50%" width="200%" height="220%">
+            <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#4779ed" flood-opacity=".24"/>
+        </filter>
+        <path id="star" d="M0-28C4-9 7-5 26-1Q29 0 26 1C8 5 5 8 1 27Q0 30-1 27C-5 8-8 5-26 1Q-29 0-26-1C-7-5-4-9 0-28Z"/>
+    </defs>
+    <ellipse cx="132" cy="91" rx="125" ry="80" fill="url(#haze)"/>
+    <ellipse cx="128" cy="99" rx="115" ry="36" stroke="#9ebfff" stroke-dasharray="3 5" transform="rotate(-14 128 99)"/>
+    <ellipse cx="125" cy="90" rx="91" ry="58" stroke="#d6e5ff" transform="rotate(21 125 90)"/>
+    <g filter="url(#shade)">
+        <rect x="75" y="37" width="81" height="102" rx="12" fill="url(#back)" transform="rotate(-17 115 88)"/>
+        <rect x="82" y="31" width="81" height="106" rx="12" fill="#c8deff" stroke="#e4efff" transform="rotate(-5 122 84)"/>
+        <g transform="rotate(10 134 88)">
+            <rect x="92" y="28" width="84" height="112" rx="12" fill="#95b7ff"/>
+            <rect x="92" y="26" width="84" height="112" rx="12" fill="url(#sheet)" stroke="white" stroke-width="1.6"/>
+            <path d="M108 46h28" stroke="#6596ff" stroke-width="7" stroke-linecap="round"/>
+            <path d="M108 64h51M108 76h41M108 88h28M108 113h39" stroke="#b9d3ff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M108 101h44" stroke="#8cb7ff" stroke-width="5" stroke-linecap="round"/>
+        </g>
+    </g>
+    <g fill="url(#blue)">
+        <use href="#star" transform="translate(173 108) scale(1.14)" stroke="#f6faff" stroke-width="2"/>
+        <use href="#star" transform="translate(200 82) scale(.48)"/>
+        <use href="#star" transform="translate(48 62) scale(.53)"/>
+        <use href="#star" transform="translate(72 133) scale(.28)"/>
+        <circle cx="32" cy="93" r="3"/><circle cx="211" cy="42" r="3"/><circle cx="220" cy="115" r="2.5"/>
+    </g>
+</svg>
