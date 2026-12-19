@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 
 
 class AnalyzerSerializer(serializers.Serializer):
+    language = serializers.ChoiceField(choices=("uz", "ru"), required=False)
     message = serializers.CharField(max_length=5000)
 
 

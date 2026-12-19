@@ -22,7 +22,7 @@ class AnalyzerView(APIView):
         message = serializer.validated_data['message']
 
         try:
-            analysis = analyze_message(message)
+            analysis = analyze_message(message, serializer.validated_data.get("language"))
         except (APIError, KeyError):
             return Response({"detail": "AI tahlili hozir mavjud emas."}, status=503)
 

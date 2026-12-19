@@ -7,12 +7,14 @@
     <title>Ro‘yxatdan o‘tish · Briefly</title>
     <link rel="icon" href="{% static 'briefly/mark.svg' %}">
     <link rel="stylesheet" href="{% static 'briefly/style.css' %}">
+    <script defer src="{% static 'briefly/language.js' %}"></script>
     <script defer src="{% static 'briefly/ui.js' %}"></script>
 </head>
 <body class="auth">
     <main class="auth-layout">
         <section class="auth-main">
             <a class="brand" href="{% url 'home' %}"><img src="{% static 'briefly/mark.svg' %}" alt="">Briefly</a>
+            <select id="language" aria-label="Til / Язык"><option value="uz">UZ</option><option value="ru">RU</option></select>
             <form class="auth-form" method="post">
                 <h1>Ro‘yxatdan o‘tish</h1>
                 <p>Buyurtmalaringizni bir joyda tahlil qiling.</p>

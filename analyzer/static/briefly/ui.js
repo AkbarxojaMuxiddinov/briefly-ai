@@ -84,22 +84,22 @@ function node(tag, text, className) {
 }
 
 function errorText(url, status, data) {
-    if (status === 429) return 'So‘rovlar ko‘payib ketdi. Birozdan keyin qayta urinib ko‘ring.'
+    if (status === 429) return tr('So‘rovlar ko‘payib ketdi. Birozdan keyin qayta urinib ko‘ring.')
     if (status >= 500) {
-        return url === '/api/analyzer/' ? 'AI hozir javob bermadi. Matn maydonda qoldi, qayta urinib ko‘ring.' : 'Serverda xatolik yuz berdi. Keyinroq qayta urinib ko‘ring.'
+        return url === '/api/analyzer/' ? tr('AI hozir javob bermadi. Matn maydonda qoldi, qayta urinib ko‘ring.') : tr('Serverda xatolik yuz berdi. Keyinroq qayta urinib ko‘ring.')
     }
-    if (url === '/api/login/') return 'Foydalanuvchi nomi yoki parol noto‘g‘ri.'
+    if (url === '/api/login/') return tr('Foydalanuvchi nomi yoki parol noto‘g‘ri.')
     if (data?.username) {
-        return /already exists/i.test(data.username[0]) ? 'Bu nom band. Boshqa nom tanlang.' : 'Nomda harflar, raqamlar va @ . + - _ belgilaridan foydalaning.'
+        return /already exists/i.test(data.username[0]) ? tr('Bu nom band. Boshqa nom tanlang.') : tr('Nomda harflar, raqamlar va @ . + - _ belgilaridan foydalaning.')
     }
     if (data?.password) {
         const problem = data.password.join(' ')
-        if (/numeric/i.test(problem)) return 'Parol faqat raqamlardan iborat bo‘lmasin.'
-        if (/short/i.test(problem)) return 'Parol kamida 8 ta belgidan iborat bo‘lsin.'
-        return 'Bu parol juda oddiy. Murakkabroq parol tanlang.'
+        if (/numeric/i.test(problem)) return tr('Parol faqat raqamlardan iborat bo‘lmasin.')
+        if (/short/i.test(problem)) return tr('Parol kamida 8 ta belgidan iborat bo‘lsin.')
+        return tr('Bu parol juda oddiy. Murakkabroq parol tanlang.')
     }
-    if (data?.message) return 'Xabar 1 dan 5 000 tagacha belgidan iborat bo‘lsin.'
-    return 'So‘rov bajarilmadi. Qayta urinib ko‘ring.'
+    if (data?.message) return tr('Xabar 1 dan 5 000 tagacha belgidan iborat bo‘lsin.')
+    return tr('So‘rov bajarilmadi. Qayta urinib ko‘ring.')
 }
 
 function toLogin() {
@@ -122,13 +122,13 @@ async function api(url, body) {
             signal: AbortSignal.timeout(90000)
         })
     } catch (error) {
-        if (error.name === 'TimeoutError') throw new Error('Javob kechikdi. Qayta urinishdan oldin tarixni tekshiring.')
-        throw new Error('Serverga ulanib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.')
+        if (error.name === 'TimeoutError') throw new Error(tr('Javob kechikdi. Qayta urinishdan oldin tarixni tekshiring.'))
+        throw new Error(tr('Serverga ulanib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.'))
     }
     if (response.status === 204) return
     if (response.status === 401 && account) {
         toLogin()
-        throw new Error('Qayta kiring.')
+        throw new Error(tr('Qayta kiring.'))
     }
     const data = await response.json().catch(() => null)
     if (!response.ok || !data) throw new Error(errorText(url, response.status, data))
@@ -146,7 +146,7 @@ function setupAuth() {
             const input = button.previousElementSibling
             const show = input.type === 'password'
             input.type = show ? 'text' : 'password'
-            button.setAttribute('aria-label',show ? 'Parolni yashirish' : 'Parolni ko‘rsatish')
+            button.setAttribute('aria-label',show ? tr('Parolni yashirish') : tr('Parolni ko‘rsatish'))
             button.innerHTML = icon(show ? 'hide' : 'eye')
         }
     })
@@ -157,17 +157,17 @@ function setupAuth() {
         const username = $('#username').value.trim()
         const password = $('#password').value
         if (!username) {
-            notice.textContent = 'Foydalanuvchi nomini kiriting.'
+            notice.textContent = tr('Foydalanuvchi nomini kiriting.')
             $('#username').focus()
             return
         }
         if (confirmation && confirmation.value !== password) {
-            notice.textContent = 'Parollar bir xil bo‘lishi kerak.'
+            notice.textContent = tr('Parollar bir xil bo‘lishi kerak.')
             confirmation.focus()
             return
         }
         submit.disabled = true
-        notice.textContent = 'Tekshirilmoqda…'
+        notice.textContent = tr('Tekshirilmoqda…')
         let created = false
         try {
             if (confirmation) {
@@ -175,11 +175,11 @@ function setupAuth() {
                 created = true
             }
             const {token} = await api('/api/login/', {username, password})
-            if (!token) throw new Error('Kirishda xato yuz berdi.')
+            if (!token) throw new Error(tr('Kirishda xato yuz berdi.'))
             sessionStorage.setItem(sessionKey, JSON.stringify({username, token}))
             location.replace(destination)
         } catch (error) {
-            notice.textContent = created ? 'Hisob yaratildi. «Kirish» orqali hisobingizga kiring.' : error.message
+            notice.textContent = created ? tr('Hisob yaratildi. «Kirish» orqali hisobingizga kiring.') : error.message
             submit.disabled = false
         }
     }
@@ -237,19 +237,19 @@ function renderRecords() {
         return normalize([record.message, summary, ...tasks, ...questions].join(' ')).includes(query)
     }) : records.slice(0,3)
     if (onHistory) {
-        $('#total').textContent = records.length ? 'Tahlillar soni: ' + items.length : ''
+        $('#total').textContent = records.length ? tr('Tahlillar soni: ') + items.length : ''
         if ($('#sort').value === 'old') items.reverse()
     }
     if (!records.length) {
-        recordsNotice('Hozircha tahlillar yo‘q', 'Birinchi tahlilingiz shu yerda saqlanadi.', onHistory ? 'Xabarni tahlil qilish' : '', '/')
+        recordsNotice(tr('Hozircha tahlillar yo‘q'), tr('Birinchi tahlilingiz shu yerda saqlanadi.'), onHistory ? tr('Xabarni tahlil qilish') : '', '/')
         return
     }
     if (!items.length) {
-        recordsNotice('Tahlil topilmadi', 'Boshqa so‘z bilan qidirib ko‘ring.', 'Qidiruvni tozalash')
+        recordsNotice(tr('Tahlil topilmadi'), tr('Boshqa so‘z bilan qidirib ko‘ring.'), tr('Qidiruvni tozalash'))
         return
     }
     list.replaceChildren()
-    const dates = new Intl.DateTimeFormat('uz-UZ', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+    const dates = new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'uz-UZ', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
     for (const record of items) {
         const link = node('a', '', 'record')
         link.href = '/?id=' + encodeURIComponent(record.id)
@@ -269,10 +269,10 @@ let requestId = 0
 async function loadRecords(openSelected = false) {
     const current = ++requestId
     if (!account) {
-        recordsNotice('Tahlillarni saqlash uchun kiring', 'Hisobingizda avvalgi natijalarni qayta ochishingiz mumkin.', 'Hisobga kirish', loginLink)
+        recordsNotice(tr('Tahlillarni saqlash uchun kiring'), tr('Hisobingizda avvalgi natijalarni qayta ochishingiz mumkin.'), tr('Hisobga kirish'), loginLink)
         return
     }
-    recordsNotice('Tarix yuklanmoqda…', '')
+    recordsNotice(tr('Tarix yuklanmoqda…'), '')
     try {
         const data = await api('/api/history/')
         if (current !== requestId) return
@@ -285,11 +285,11 @@ async function loadRecords(openSelected = false) {
                 $('#message').value = selected.message
                 refresh()
                 showResult(selected.analysis)
-            } else notify('Bu tahlil tarixingizda topilmadi.')
+            } else notify(tr('Bu tahlil tarixingizda topilmadi.'))
         }
     } catch (error) {
         if (current !== requestId) return
-        recordsNotice('Tarixni yuklab bo‘lmadi', error.message, 'Qayta urinish', location.href)
+        recordsNotice(tr('Tarixni yuklab bo‘lmadi'), error.message, tr('Qayta urinish'), location.href)
     }
 }
 
@@ -328,10 +328,10 @@ function showResult(analysis) {
         for (const item of items) ul.append(node('li', item))
         box.append(ul)
     }
-    heading('file', 'Qisqacha mazmun')
+    heading('file', tr('Qisqacha mazmun'))
     box.append(node('p', analysis.summary))
-    section('tasks', 'Vazifalar', analysis.tasks, 'Aniq vazifa ko‘rsatilmagan.')
-    section('question', 'Mijozga savollar', analysis.questions, 'Qo‘shimcha savol yo‘q.')
+    section('tasks', tr('Vazifalar'), analysis.tasks, tr('Aniq vazifa ko‘rsatilmagan.'))
+    section('question', tr('Mijozga savollar'), analysis.questions, tr('Qo‘shimcha savol yo‘q.'))
     result.replaceChildren(box)
     copy.hidden = false
 }
@@ -345,7 +345,7 @@ function setBusy(busy) {
 async function analyzeMessage() {
     const text = message.value.trim()
     if (!text) {
-        notify('Avval xabar yozing yoki «Namuna»ni tanlang.')
+        notify(tr('Avval xabar yozing yoki «Namuna»ni tanlang.'))
         message.focus()
         return
     }
@@ -356,19 +356,19 @@ async function analyzeMessage() {
     setBusy(true)
     copy.hidden = true
     const loading = node('div', '', 'empty')
-    loading.append(node('div', '', 'spinner'), node('h3', 'Xabar tahlil qilinmoqda…'))
+    loading.append(node('div', '', 'spinner'), node('h3', tr('Xabar tahlil qilinmoqda…')))
     result.replaceChildren(loading)
     if (matchMedia('(max-width: 760px)').matches) {
         $('.output').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'nearest'})
     }
     try {
-        const record = await api('/api/analyzer/', {message: text})
+        const record = await api('/api/analyzer/', {message: text, language})
         showResult(record.analysis)
         history.replaceState(null, '', '/?id=' + encodeURIComponent(record.id))
         loadRecords()
     } catch (error) {
         const warning = node('div', '', 'empty')
-        warning.append(node('h3', 'Tahlil bajarilmadi'), node('p', error.message))
+        warning.append(node('h3', tr('Tahlil bajarilmadi')), node('p', error.message))
         result.replaceChildren(warning)
     } finally {
         setBusy(false)
@@ -376,7 +376,7 @@ async function analyzeMessage() {
 }
 
 function setupEditor() {
-    const example = 'Salom! Kiyimlar uchun internet-do‘kon kerak. Mahsulotlarni o‘zimiz qo‘shib, narxlarini yangilab tursak. Xaridorlar o‘lcham va rang bo‘yicha qidira olsin. Buyurtmalar Telegramga kelsin.'
+    const example = tr('Salom! Kiyimlar uchun internet-do‘kon kerak. Mahsulotlarni o‘zimiz qo‘shib, narxlarini yangilab tursak. Xaridorlar o‘lcham va rang bo‘yicha qidira olsin. Buyurtmalar Telegramga kelsin.')
     message.oninput = edited
     $('#clear').onclick = () => {
         message.value = ''
@@ -384,7 +384,7 @@ function setupEditor() {
         message.focus()
     }
     $('.example').onclick = () => {
-        if (message.value.trim() && message.value !== example && !confirm('Matningiz namuna bilan almashtirilsinmi?')) return
+        if (message.value.trim() && message.value !== example && !confirm(tr('Matningiz namuna bilan almashtirilsinmi?'))) return
         message.value = example
         edited()
     }
@@ -394,9 +394,9 @@ function setupEditor() {
             const room = message.maxLength - message.value.length + message.selectionEnd - message.selectionStart
             message.setRangeText(text.slice(0,room),message.selectionStart,message.selectionEnd,'end')
             edited()
-            if (text.length > room) notify('Faqat 5 000 ta belgigacha joylash mumkin.')
+            if (text.length > room) notify(tr('Faqat 5 000 ta belgigacha joylash mumkin.'))
         } catch {
-            notify('Matnni Ctrl + V bilan yoki maydonni bosib turib joylang.')
+            notify(tr('Matnni Ctrl + V bilan yoki maydonni bosib turib joylang.'))
         }
         message.focus()
     }
@@ -404,15 +404,20 @@ function setupEditor() {
     copy.onclick = async () => {
         try {
             await navigator.clipboard.writeText(result.innerText)
-            notify('Natija nusxalandi.')
+            notify(tr('Natija nusxalandi.'))
         } catch {
             window.getSelection().selectAllChildren(result)
-            notify('Belgilangan matndan nusxa oling.')
+            notify(tr('Belgilangan matndan nusxa oling.'))
         }
     }
     if (account && !location.search) {
         message.value = sessionStorage.getItem(draftKey) || ''
         sessionStorage.removeItem(draftKey)
+    }
+    const switchedDraft = sessionStorage.getItem('briefly.switchDraft')
+    if (switchedDraft !== null) {
+        message.value = switchedDraft
+        sessionStorage.removeItem('briefly.switchDraft')
     }
     refresh()
 }

@@ -7,6 +7,7 @@
     <title>Buyurtma tahlili · Briefly</title>
     <link rel="icon" href="{% static 'briefly/mark.svg' %}">
     <link rel="stylesheet" href="{% static 'briefly/style.css' %}">
+    <script defer src="{% static 'briefly/language.js' %}"></script>
     <script defer src="{% static 'briefly/ui.js' %}"></script>
 </head>
 <body class="analysis-page">
@@ -18,6 +19,7 @@
                 <a href="{% url 'history-page' %}" data-icon="history">Tarix</a>
             </nav>
             <div class="account">
+                <select id="language" aria-label="Til / Язык"><option value="uz">UZ</option><option value="ru">RU</option></select>
                 <span id="identity" hidden></span>
                 <button id="logout" hidden>Chiqish</button>
                 <a href="{% url 'login-page' %}">Kirish</a>
