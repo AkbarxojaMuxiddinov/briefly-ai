@@ -1,5 +1,6 @@
 const language = localStorage.getItem('briefly.language') === 'ru' ? 'ru' : 'uz'
 const russian = {
+    "Profil": "Профиль",
     "Mijozga javob": "Ответ клиенту",
     "Inglizcha javob tayyorlash": "Подготовить ответ на английском",
     "Javobni nusxalash": "Скопировать ответ",

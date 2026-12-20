@@ -1,6 +1,7 @@
 const $ = selector => document.querySelector(selector)
 
 const paths = {
+    exit: 'M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5',
     analyze: 'M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M8 11h4M8 16h7M18 1l1.4 4L23 6.5l-3.6 1.4L18 12l-1.5-4.1L13 6.5 16.5 5Z',
     history: 'M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2',
     chat: 'M21 14a4 4 0 0 1-4 4H9l-5.5 3A.4.4 0 0 1 3 20.5V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4ZM7.5 8.5h9M7.5 12.5h6',
@@ -193,9 +194,24 @@ function setupHeader() {
     const identity = $('#identity')
     identity.textContent = account.username
     identity.title = account.username
-    identity.hidden = false
+    const profile = $('.profile')
+    profile.hidden = false
+    const names = account.username.split(/[._+@ -]+/).filter(Boolean)
+    const initials = names.length > 1 ? names[0][0] + names[1][0] : account.username.slice(0, 2)
+    $('#avatar').textContent = initials.toUpperCase()
+    document.addEventListener('click', event => {
+        if (!profile.contains(event.target)) profile.open = false
+    })
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && profile.open) {
+            profile.open = false
+            profile.querySelector('summary').focus()
+        }
+    })
+    profile.addEventListener('focusout', event => {
+        if (event.relatedTarget && !profile.contains(event.relatedTarget)) profile.open = false
+    })
     const logout = $('#logout')
-    logout.hidden = false
     logout.onclick = async () => {
         logout.disabled = true
         try {
@@ -232,16 +248,16 @@ function recordsNotice(title, text, label, href) {
 function renderRecords() {
     const normalize = value => value.toLowerCase().replace(/[‘’ʻʼ']/g, '')
     const query = normalize($('#search')?.value.trim() || '')
-    const items = onHistory ? records.filter(record => {
+    const items = records.filter(record => {
         const {summary, tasks, questions} = record.analysis
         return normalize([record.message, summary, ...tasks, ...questions].join(' ')).includes(query)
-    }) : records.slice(0,3)
+    })
     if (onHistory) {
         $('#total').textContent = records.length ? tr('Tahlillar soni: ') + items.length : ''
         if ($('#sort').value === 'old') items.reverse()
     }
     if (!records.length) {
-        recordsNotice(tr('Hozircha tahlillar yo‘q'), tr('Birinchi tahlilingiz shu yerda saqlanadi.'), onHistory ? tr('Xabarni tahlil qilish') : '', '/')
+        recordsNotice(tr('Hozircha tahlillar yo‘q'), tr('Birinchi tahlilingiz shu yerda saqlanadi.'), tr('Xabarni tahlil qilish'), '/')
         return
     }
     if (!items.length) {
@@ -265,31 +281,29 @@ function renderRecords() {
     }
 }
 
-let requestId = 0
-async function loadRecords(openSelected = false) {
-    const current = ++requestId
-    if (!account) {
-        recordsNotice(tr('Tahlillarni saqlash uchun kiring'), tr('Hisobingizda avvalgi natijalarni qayta ochishingiz mumkin.'), tr('Hisobga kirish'), loginLink)
-        return
-    }
+async function loadRecords() {
     recordsNotice(tr('Tarix yuklanmoqda…'), '')
     try {
-        const data = await api('/api/history/')
-        if (current !== requestId) return
-        records = data
+        records = await api('/api/history/')
         renderRecords()
-        const id = new URLSearchParams(location.search).get('id')
-        if (openSelected && id) {
-            const selected = records.find(record => String(record.id) === id)
-            if (selected) {
-                $('#message').value = selected.message
-                refresh()
-                showResult(selected)
-            } else notify(tr('Bu tahlil tarixingizda topilmadi.'))
-        }
     } catch (error) {
-        if (current !== requestId) return
         recordsNotice(tr('Tarixni yuklab bo‘lmadi'), error.message, tr('Qayta urinish'), location.href)
+    }
+}
+
+async function openRecord(id) {
+    setBusy(true)
+    try {
+        const data = await api('/api/history/')
+        const selected = data.find(record => String(record.id) === id)
+        if (!selected) return notify(tr('Bu tahlil tarixingizda topilmadi.'))
+        message.value = selected.message
+        refresh()
+        showResult(selected)
+    } catch (error) {
+        notify(error.message)
+    } finally {
+        setBusy(false)
     }
 }
 
@@ -430,7 +444,6 @@ async function analyzeMessage() {
         const record = await api('/api/analyzer/', {message: text, language})
         showResult(record)
         history.replaceState(null, '', '/?id=' + encodeURIComponent(record.id))
-        loadRecords()
     } catch (error) {
         const warning = node('div', '', 'empty')
         warning.append(node('h3', tr('Tahlil bajarilmadi')), node('p', error.message))
@@ -504,10 +517,8 @@ async function start() {
         $('#sort').onchange = renderRecords
     } else {
         setupEditor()
-        const selected = account && new URLSearchParams(location.search).has('id')
-        if (selected) setBusy(true)
-        await loadRecords(selected)
-        if (selected) setBusy(false)
+        const id = new URLSearchParams(location.search).get('id')
+        if (account && id) await openRecord(id)
     }
 }
 

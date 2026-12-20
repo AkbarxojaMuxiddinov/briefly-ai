@@ -19,9 +19,17 @@
                 <a href="{% url 'history-page' %}" data-icon="history">Tarix</a>
             </nav>
             <div class="account">
-                <select id="language" aria-label="Til / Язык"><option value="uz">UZ</option><option value="ru">RU</option></select>
-                <span id="identity" hidden></span>
-                <button id="logout" hidden>Chiqish</button>
+                <div class="language-control" data-icon="globe"><select id="language" aria-label="Til / Язык"><option value="uz">UZ</option><option value="ru">RU</option></select></div>
+                <details class="profile" hidden>
+                    <summary aria-label="Profil">
+                        <span id="avatar"></span>
+                        <span data-icon="next"></span>
+                    </summary>
+                    <div class="profile-sheet">
+                        <strong id="identity"></strong>
+                        <button id="logout" data-icon="exit">Chiqish</button>
+                    </div>
+                </details>
                 <a href="{% url 'login-page' %}">Kirish</a>
                 <a class="primary" href="{% url 'register-page' %}">Ro‘yxatdan o‘tish</a>
             </div>
@@ -71,13 +79,6 @@
                 <button class="primary" id="copy-reply" data-icon="copy" hidden>Javobni nusxalash</button>
             </div>
             <textarea id="reply-text" lang="en" aria-labelledby="reply-title" rows="6" hidden></textarea>
-        </section>
-        <section class="recent">
-            <div class="section-head">
-                <h2>So‘nggi tahlillar</h2>
-                <a href="{% url 'history-page' %}" data-icon="arrow">Barchasini ko‘rish</a>
-            </div>
-            <div class="records" id="records" aria-live="polite"></div>
         </section>
     </main>
     <div class="toast" role="status" hidden></div>
