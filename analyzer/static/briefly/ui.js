@@ -284,7 +284,7 @@ async function loadRecords(openSelected = false) {
             if (selected) {
                 $('#message').value = selected.message
                 refresh()
-                showResult(selected.analysis)
+                showResult(selected)
             } else notify(tr('Bu tahlil tarixingizda topilmadi.'))
         }
     } catch (error) {
@@ -298,8 +298,70 @@ const result = $('#result')
 const empty = result?.firstElementChild
 const copy = $('#copy')
 const analyze = $('#analyze')
+const replyPanel = $('#reply-panel')
+const replyText = $('#reply-text')
+const replyStatus = $('#reply-status')
+const generateReply = $('#generate-reply')
+const copyReply = $('#copy-reply')
+let replyRequest = 0
+
+function resetReply() {
+    replyRequest++
+    replyPanel.hidden = true
+    replyText.value = ''
+    replyText.hidden = true
+    copyReply.hidden = true
+    generateReply.hidden = false
+    generateReply.disabled = false
+    replyPanel.removeAttribute('aria-busy')
+}
+
+function offerReply(id) {
+    resetReply()
+    replyPanel.hidden = false
+    replyStatus.textContent = tr('AI tahlildagi savollar asosida inglizcha xat yozadi.')
+    generateReply.onclick = async () => {
+        const request = ++replyRequest
+        generateReply.disabled = true
+        replyPanel.setAttribute('aria-busy', 'true')
+        replyStatus.textContent = tr('Javob tayyorlanmoqda…')
+        try {
+            const data = await api('/api/reply/', {analysis_id: id})
+            if (request !== replyRequest) return
+            if (!data.reply?.trim()) throw new Error()
+            replyText.value = data.reply
+            replyText.hidden = false
+            generateReply.hidden = true
+            copyReply.hidden = false
+            copyReply.disabled = false
+            replyStatus.textContent = tr('Nusxalashdan oldin matnni tahrirlashingiz mumkin.')
+            replyText.style.height = 'auto'
+            replyText.style.height = (replyText.scrollHeight + 4) + 'px'
+            replyPanel.scrollIntoView({block:'nearest'})
+        } catch {
+            if (request === replyRequest) replyStatus.textContent = tr('Javob tayyorlab bo‘lmadi. Qayta urinib ko‘ring.')
+        } finally {
+            if (request === replyRequest) {
+                generateReply.disabled = false
+                replyPanel.removeAttribute('aria-busy')
+            }
+        }
+    }
+    replyText.oninput = () => copyReply.disabled = !replyText.value.trim()
+    copyReply.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(replyText.value)
+            notify(tr('Javob nusxalandi.'))
+        } catch {
+            replyText.focus()
+            replyText.select()
+            notify(tr('Belgilangan matndan nusxa oling.'))
+        }
+    }
+}
 
 function refresh() {
+    resetReply()
     $('#count').textContent = message.value.length + ' / 5 000'
     $('#clear').hidden = !message.value
     copy.hidden = true
@@ -311,7 +373,8 @@ function edited() {
     refresh()
 }
 
-function showResult(analysis) {
+function showResult(record) {
+    const analysis = record.analysis
     const box = node('div', '', 'summary')
     function heading(symbol, title) {
         const h = node('h3', title)
@@ -334,6 +397,7 @@ function showResult(analysis) {
     section('question', tr('Mijozga savollar'), analysis.questions, tr('Qo‘shimcha savol yo‘q.'))
     result.replaceChildren(box)
     copy.hidden = false
+    offerReply(record.id)
 }
 
 function setBusy(busy) {
@@ -354,6 +418,7 @@ async function analyzeMessage() {
         return
     }
     setBusy(true)
+    resetReply()
     copy.hidden = true
     const loading = node('div', '', 'empty')
     loading.append(node('div', '', 'spinner'), node('h3', tr('Xabar tahlil qilinmoqda…')))
@@ -363,7 +428,7 @@ async function analyzeMessage() {
     }
     try {
         const record = await api('/api/analyzer/', {message: text, language})
-        showResult(record.analysis)
+        showResult(record)
         history.replaceState(null, '', '/?id=' + encodeURIComponent(record.id))
         loadRecords()
     } catch (error) {

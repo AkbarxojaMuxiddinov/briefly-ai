@@ -1,5 +1,13 @@
 const language = localStorage.getItem('briefly.language') === 'ru' ? 'ru' : 'uz'
 const russian = {
+    "Mijozga javob": "Ответ клиенту",
+    "Inglizcha javob tayyorlash": "Подготовить ответ на английском",
+    "Javobni nusxalash": "Скопировать ответ",
+    "AI tahlildagi savollar asosida inglizcha xat yozadi.": "ИИ составит письмо на английском по вопросам из анализа.",
+    "Javob tayyorlanmoqda…": "Готовим ответ…",
+    "Nusxalashdan oldin matnni tahrirlashingiz mumkin.": "Перед копированием можно отредактировать текст.",
+    "Javob nusxalandi.": "Ответ скопирован.",
+    "Javob tayyorlab bo‘lmadi. Qayta urinib ko‘ring.": "Не удалось подготовить ответ. Попробуйте ещё раз.",
     "Tahlil": "Анализ",
     "Tarix": "История",
     "Chiqish": "Выйти",

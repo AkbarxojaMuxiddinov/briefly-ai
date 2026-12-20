@@ -60,6 +60,18 @@
                 </div>
             </section>
         </div>
+        <section class="reply-panel" id="reply-panel" aria-labelledby="reply-title" hidden>
+            <div class="reply-head">
+                <div class="letter" aria-hidden="true"><span></span></div>
+                <div>
+                    <h2 id="reply-title">Mijozga javob</h2>
+                    <p id="reply-status" role="status"></p>
+                </div>
+                <button class="primary" id="generate-reply" data-icon="spark">Inglizcha javob tayyorlash</button>
+                <button class="primary" id="copy-reply" data-icon="copy" hidden>Javobni nusxalash</button>
+            </div>
+            <textarea id="reply-text" lang="en" aria-labelledby="reply-title" rows="6" hidden></textarea>
+        </section>
         <section class="recent">
             <div class="section-head">
                 <h2>So‘nggi tahlillar</h2>

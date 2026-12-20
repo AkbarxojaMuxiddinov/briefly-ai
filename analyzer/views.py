@@ -1,6 +1,6 @@
 from .models import AnalysisRecord
 from django.db.migrations import serializer
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -8,8 +8,8 @@ from google.genai.errors import APIError
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.generics import CreateAPIView, ListAPIView
 
-from .serializers import AnalyzerSerializer, AnalysisRecordSerializer, RegisterSerializer
-from .services import analyze_message
+from .serializers import AnalyzerSerializer, AnalysisRecordSerializer, RegisterSerializer, ReplyRequestSerializer
+from .services import analyze_message, generate_client_reply
 
 
 
@@ -53,3 +53,32 @@ class RegisterView(CreateAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
+
+
+class ReplyView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ReplyRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        record = get_object_or_404(
+            AnalysisRecord,
+            id=serializer.validated_data['analysis_id'],
+            owner=request.user,
+
+        )
+
+        try:
+            reply = generate_client_reply(
+                record.message,
+                record.analysis.get("questions", []),
+            )
+
+        except (APIError, KeyError):
+            return Response({"detail": "AI service unavailable."}, status=503)
+
+        if not reply:
+            return Response({"detail": "Empty reply."}, status=502)
+
+        return Response({"reply": reply})

@@ -30,3 +30,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+
+class ReplyRequestSerializer(serializers.Serializer):
+    analysis_id = serializers.IntegerField(min_value=1)
