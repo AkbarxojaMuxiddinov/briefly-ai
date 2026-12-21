@@ -250,7 +250,8 @@ function renderRecords() {
     const query = normalize($('#search')?.value.trim() || '')
     const items = records.filter(record => {
         const {summary, tasks, questions} = record.analysis
-        return normalize([record.message, summary, ...tasks, ...questions].join(' ')).includes(query)
+        const replies = (record.updates || []).map(item => item.message)
+        return normalize([record.message, summary, ...tasks, ...questions, ...replies].join(' ')).includes(query)
     })
     if (onHistory) {
         $('#total').textContent = records.length ? tr('Tahlillar soni: ') + items.length : ''
@@ -273,6 +274,7 @@ function renderRecords() {
         tile.innerHTML = icon('file')
         const text = node('span', '', 'record-text')
         text.append(node('strong', record.analysis.summary), node('small', record.message))
+        if (record.updates?.length) text.append(node('small', tr('Yangilanish') + ' · ' + record.updates.length))
         const time = node('time', dates.format(new Date(record.created_at)))
         time.dateTime = record.created_at
         link.append(tile, text, time)
@@ -320,6 +322,7 @@ const copyReply = $('#copy-reply')
 let replyRequest = 0
 
 function resetReply() {
+    hideUpdates()
     replyRequest++
     replyPanel.hidden = true
     replyText.value = ''
@@ -374,6 +377,114 @@ function offerReply(id) {
     }
 }
 
+const follow = $('#follow')
+const composer = $('#follow-form')
+const followText = $('#follow-text')
+const compose = $('#compose')
+const changes = $('#changes')
+const followStatus = $('#follow-status')
+const sendUpdate = $('#follow-form button')
+let activeBrief = null
+
+function toggleComposer(open) {
+    composer.hidden = !open
+    compose.setAttribute('aria-expanded', String(open))
+    compose.lastChild.textContent = open ? tr('Yopish') : tr('Javob qo‘shish')
+    if (open) followText.focus()
+}
+
+function hideUpdates() {
+    activeBrief = null
+    follow.hidden = true
+    changes.replaceChildren()
+    followText.value = ''
+    followStatus.textContent = ''
+    toggleComposer(false)
+}
+
+function drawUpdates() {
+    const groups = [
+        ['agreed', 'Kelishildi'],
+        ['postponed', 'Keyinga qoldirildi'],
+        ['new_requirements', 'Yangi talablar'],
+        ['open_questions', 'Ochiq savollar']
+    ]
+    changes.replaceChildren()
+    const entries = activeBrief.updates
+    entries.forEach((entry, index) => {
+        const row = node('details')
+        row.open = index === 0
+        const head = node('summary')
+        head.append(node('strong', tr('Yangilanish') + ' ' + (entries.length - index)))
+        if (entry.created_at) {
+            const date = new Date(entry.created_at)
+            head.append(node('time', date.toLocaleString(language === 'ru' ? 'ru-RU' : 'uz-UZ', {dateStyle:'short', timeStyle:'short'})))
+        }
+        head.insertAdjacentHTML('beforeend', icon('next'))
+        const grid = node('div', '', 'change-grid')
+        for (const [key, title] of groups) {
+            const part = node('section', '', key)
+            part.append(node('h3', tr(title)))
+            const items = entry.result[key]
+            if (items?.length) {
+                const ul = node('ul')
+                for (const item of items) ul.append(node('li', item))
+                part.append(ul)
+            } else part.append(node('p', tr('Yo‘q')))
+            grid.append(part)
+        }
+        row.append(head, node('blockquote', entry.message), grid)
+        changes.append(row)
+    })
+}
+
+function showUpdates(record) {
+    hideUpdates()
+    const brief = {id: record.id, updates: [...(record.updates || [])].sort((a,b) => b.id - a.id)}
+    activeBrief = brief
+    follow.hidden = false
+    compose.disabled = false
+    followText.readOnly = false
+    compose.onclick = () => toggleComposer(composer.hidden)
+    followText.oninput = () => {
+        $('#follow-count').textContent = followText.value.length + ' / 5 000'
+        sendUpdate.disabled = !followText.value.trim()
+        followStatus.textContent = ''
+    }
+    followText.oninput()
+    drawUpdates()
+    composer.onsubmit = async event => {
+        event.preventDefault()
+        const text = followText.value.trim()
+        if (!text || sendUpdate.disabled) return
+        compose.disabled = sendUpdate.disabled = followText.readOnly = true
+        followStatus.textContent = tr('AI javobni solishtirmoqda…')
+        followStatus.className = 'pending'
+        try {
+            const data = await api('/api/brief/update/', {analysis_id: brief.id, message: text, language})
+            if (activeBrief !== brief) return
+            if (!data.update || data.analysis_id !== brief.id) throw new Error(tr('Natija olinmadi. Qayta urinib ko‘ring.'))
+            brief.updates.unshift({id: data.id, message: text, created_at: data.created_at, result: data.update})
+            drawUpdates()
+            followText.value = ''
+            followText.oninput()
+            toggleComposer(false)
+            followStatus.textContent = tr('Yangilanish tarixga saqlandi.')
+            changes.querySelector('summary').focus()
+        } catch (error) {
+            if (activeBrief !== brief) return
+            followStatus.className = 'failed'
+            followStatus.textContent = error.message
+            sendUpdate.disabled = false
+        } finally {
+            if (activeBrief === brief) {
+                compose.disabled = followText.readOnly = false
+                followStatus.classList.remove('pending')
+            }
+        }
+    }
+}
+
 function refresh() {
     resetReply()
     $('#count').textContent = message.value.length + ' / 5 000'
@@ -412,6 +523,15 @@ function showResult(record) {
     result.replaceChildren(box)
     copy.hidden = false
     offerReply(record.id)
+    showUpdates(record)
+    const key = 'briefly.follow.' + location.search
+    const draft = sessionStorage.getItem(key)
+    if (draft) {
+        sessionStorage.removeItem(key)
+        followText.value = draft
+        followText.oninput()
+        toggleComposer(true)
+    }
 }
 
 function setBusy(busy) {
@@ -526,4 +646,3 @@ window.addEventListener('pageshow', event => {
     if (event.persisted) location.reload()
 })
 start()
-

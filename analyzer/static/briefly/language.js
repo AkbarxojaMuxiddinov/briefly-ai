@@ -1,5 +1,20 @@
 const language = localStorage.getItem('briefly.language') === 'ru' ? 'ru' : 'uz'
 const russian = {
+    "Mijozning yangi javobi": "Новый ответ клиента",
+    "AI javobni dastlabki tahlil bilan solishtiradi.": "ИИ сравнит ответ с исходным анализом.",
+    "Javob qo‘shish": "Добавить ответ",
+    "Mijozning keyingi xabarini shu yerga joylang…": "Вставьте новое сообщение клиента…",
+    "Solishtirish": "Сравнить",
+    "Yopish": "Свернуть",
+    "Kelishildi": "Согласовано",
+    "Keyinga qoldirildi": "Отложено",
+    "Yangi talablar": "Новые требования",
+    "Ochiq savollar": "Открытые вопросы",
+    "Yangilanish": "Обновление",
+    "Yo‘q": "Нет",
+    "AI javobni solishtirmoqda…": "ИИ сравнивает ответ…",
+    "Natija olinmadi. Qayta urinib ko‘ring.": "Не удалось получить результат. Попробуйте ещё раз.",
+    "Yangilanish tarixga saqlandi.": "Обновление сохранено в истории.",
     "Profil": "Профиль",
     "Mijozga javob": "Ответ клиенту",
     "Inglizcha javob tayyorlash": "Подготовить ответ на английском",
@@ -122,7 +137,9 @@ if (language === 'ru') {
 const picker = document.querySelector('#language')
 picker.value = language
 picker.onchange = () => {
-    if (document.querySelector('#analyze')?.disabled) { picker.value = language; return }
+    if (document.querySelector('#analyze')?.disabled || document.querySelector('#follow-text')?.readOnly) { picker.value = language; return }
+    const draft = document.querySelector('#follow-text')
+    if (draft?.value.trim()) sessionStorage.setItem('briefly.follow.' + location.search, draft.value)
     const input = document.querySelector('#message')
     if (input) sessionStorage.setItem('briefly.switchDraft', input.value)
     localStorage.setItem('briefly.language', picker.value)

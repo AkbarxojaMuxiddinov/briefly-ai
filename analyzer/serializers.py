@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import AnalysisRecord
+from .models import AnalysisRecord, BriefUpdate
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 
@@ -9,10 +9,18 @@ class AnalyzerSerializer(serializers.Serializer):
     message = serializers.CharField(max_length=5000)
 
 
+class SavedBriefUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BriefUpdate
+        fields = ("id", "message", "result", "created_at")
+
+
 class AnalysisRecordSerializer(serializers.ModelSerializer):
+    updates = SavedBriefUpdateSerializer(many=True, read_only=True)
+
     class Meta:
         model = AnalysisRecord
-        fields = ("id", "message", "analysis", "created_at")
+        fields = ("id", "message", "analysis", "created_at", "updates")
 
 User = get_user_model()
 
@@ -33,4 +41,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class ReplyRequestSerializer(serializers.Serializer):
+    analysis_id = serializers.IntegerField(min_value=1)
+
+
+class BriefUpdateSerializer(AnalyzerSerializer):
     analysis_id = serializers.IntegerField(min_value=1)

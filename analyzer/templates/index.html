@@ -80,6 +80,24 @@
             </div>
             <textarea id="reply-text" lang="en" aria-labelledby="reply-title" rows="6" hidden></textarea>
         </section>
+        <section id="follow" hidden aria-labelledby="follow-title">
+            <div class="follow-head">
+                <div>
+                    <h2 id="follow-title" data-icon="chat">Mijozning yangi javobi</h2>
+                    <p>AI javobni dastlabki tahlil bilan solishtiradi.</p>
+                </div>
+                <button id="compose" aria-expanded="false" aria-controls="follow-form" data-icon="pen">Javob qo‘shish</button>
+            </div>
+            <form id="follow-form" hidden>
+                <textarea id="follow-text" aria-labelledby="follow-title" rows="4" maxlength="5000" placeholder="Mijozning keyingi xabarini shu yerga joylang…"></textarea>
+                <div class="follow-actions">
+                    <span id="follow-count"></span>
+                    <button class="primary" data-icon="spark" type="submit">Solishtirish</button>
+                </div>
+            </form>
+            <p id="follow-status" role="status"></p>
+            <div id="changes"></div>
+        </section>
     </main>
     <div class="toast" role="status" hidden></div>
 </body>

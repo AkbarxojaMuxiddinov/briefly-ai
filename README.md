@@ -4,9 +4,11 @@ Briefly helps freelancers turn a client message into a project brief. Paste a re
 
 ## How the AI works
 
-I integrated Google Gemini into the Django backend. Gemini reads the client message, summarizes it in Uzbek and suggests follow-up questions in English. For example, when a bakery asks for a searchable catalog, product search belongs in the task list. Whether the bakery needs online payments is a question to clarify.
+I integrated Google Gemini into the Django backend. Gemini reads the client message, summarizes it and suggests follow-up questions in Uzbek or Russian. For example, when a bakery asks for a searchable catalog, product search belongs in the task list. Whether the bakery needs online payments is a question to clarify.
 
 The backend validates the structured response with Pydantic and saves the original message alongside the analysis. Each user can search and reopen their own briefs.
+
+Freelancers can draft an English reply, edit it and copy it. When the client responds, Gemini compares the new message with the original brief and identifies confirmed decisions, postponed work, new requirements and open questions. Each update stays in the private history of its brief.
 
 ## Stack
 

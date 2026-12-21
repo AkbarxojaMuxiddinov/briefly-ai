@@ -475,3 +475,45 @@ button:disabled { cursor: wait; opacity: .7; }
 @media (max-width: 370px) {
     .header-inner:has(.profile[hidden]) .brand { font-size: 0; gap: 0; }
 }
+
+
+#follow { margin-top:20px; padding:24px; background:white; border:1px solid var(--border); border-radius:var(--radius); animation:show .25s ease-out }
+.follow-head,.follow-actions,#changes summary,#follow-title { display:flex; align-items:center; gap:12px }
+.follow-head,.follow-actions { justify-content:space-between }
+#follow-title .icon,#compose { color:var(--blue) }
+.follow-head p,#follow-count,#changes time,#follow-status { font-size:14px; color:#556681 }
+.follow-head p { margin-top:5px }
+#compose { background:#eef3ff; padding:12px 16px; border-radius:12px; flex-shrink:0 }
+#compose:hover { background:#e1eaff }
+#follow-form { animation:show .22s ease-out }
+#follow-text { display:block; margin:18px 0 12px; min-height:110px; padding:14px; border:1px solid var(--border); border-radius:14px; resize:vertical; line-height:1.5 }
+#follow-text:focus { border-color:var(--blue); box-shadow:0 0 0 3px #285af412 }
+#follow-status:not(:empty) { margin-top:14px; color:#117258 }
+#follow-status.failed { color:#ae3246 }
+#follow-status.pending { color:var(--blue) }
+.pending::before { content:""; display:inline-block; width:12px; height:12px; margin-right:8px; border:2px solid #dae4ff; border-top-color:currentColor; border-radius:50%; animation:turnUpdate .8s linear infinite }
+@keyframes turnUpdate { to { transform:rotate(360deg) } }
+#changes { overflow-wrap:anywhere }
+#changes details { border-top:1px solid var(--line); margin-top:14px }
+#changes summary { cursor:pointer; list-style:none; padding:16px 0 3px }
+#changes summary::-webkit-details-marker { display:none }
+#changes summary .icon { margin-left:auto; transition:transform .2s }
+#changes details[open] summary .icon { transform:rotate(90deg) }
+#changes blockquote { margin:14px 0 0; padding:12px 16px; white-space:pre-wrap; border-left:3px solid #94adfc; background:var(--soft); color:#475670; border-radius:0 10px 10px 0; max-height:180px; overflow:auto }
+.change-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 32px; padding:22px 0 6px; animation:show .25s ease-out }
+.change-grid h3 { font-size:15px; margin:0 0 6px }
+.change-grid h3::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:9px; background:var(--blue) }
+.agreed h3::before { background:#109675 }
+.postponed h3::before { background:#df9421 }
+.open_questions h3::before { background:#8956db }
+.change-grid ul,.change-grid p { padding-left:18px; margin:0; font-size:14px; color:#475670 }
+.change-grid li+li { margin-top:6px }
+@media(max-width:760px) {
+    #follow { padding:16px }
+    .follow-head { align-items:stretch; flex-direction:column }
+    #follow-title { font-size:18px; gap:8px }
+    .change-grid { grid-template-columns:1fr; gap:16px }
+    #changes summary { gap:6px; font-size:14px }
+    #changes time,#follow-count { font-size:12px }
+    .follow-actions button { padding:10px }
+}

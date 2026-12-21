@@ -1,4 +1,4 @@
-from .models import AnalysisRecord
+from .models import AnalysisRecord, BriefUpdate
 from django.db.migrations import serializer
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
@@ -8,8 +8,8 @@ from google.genai.errors import APIError
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.generics import CreateAPIView, ListAPIView
 
-from .serializers import AnalyzerSerializer, AnalysisRecordSerializer, RegisterSerializer, ReplyRequestSerializer
-from .services import analyze_message, generate_client_reply
+from .serializers import AnalyzerSerializer, AnalysisRecordSerializer, RegisterSerializer, ReplyRequestSerializer, BriefUpdateSerializer
+from .services import analyze_message, generate_client_reply, generate_brief_update
 
 
 
@@ -40,7 +40,7 @@ class AnalysisHistoryView(ListAPIView):
     serializer_class = AnalysisRecordSerializer
 
     def get_queryset(self):
-        return AnalysisRecord.objects.filter(owner=self.request.user).order_by('-created_at', 'id')
+        return AnalysisRecord.objects.filter(owner=self.request.user).prefetch_related("updates").order_by('-created_at', 'id')
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
@@ -82,3 +82,27 @@ class ReplyView(APIView):
             return Response({"detail": "Empty reply."}, status=502)
 
         return Response({"reply": reply})
+
+
+class BriefUpdateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = BriefUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        record = get_object_or_404(AnalysisRecord, id=data["analysis_id"], owner=request.user)
+        try:
+            result = generate_brief_update(record.analysis, data["message"], data.get("language"))
+        except (APIError, KeyError):
+            return Response({"detail": "AI service unavailable."}, status=503)
+        if result is None:
+            return Response({"detail": "Invalid AI response."}, status=502)
+
+        saved = BriefUpdate.objects.create(analysis=record, message=data["message"], result=result)
+        return Response({
+            "id": saved.id,
+            "analysis_id": record.id,
+            "update": saved.result,
+            "created_at": saved.created_at,
+        }, status=201)
