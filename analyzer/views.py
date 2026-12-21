@@ -106,3 +106,16 @@ class BriefUpdateView(APIView):
             "update": saved.result,
             "created_at": saved.created_at,
         }, status=201)
+
+
+class AnalysisDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        record = get_object_or_404(
+            AnalysisRecord,
+            pk=pk,
+            owner=request.user,
+        )
+        record.delete()
+        return Response(status=204)

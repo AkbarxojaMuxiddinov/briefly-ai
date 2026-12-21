@@ -109,14 +109,14 @@ function toLogin() {
     location.replace(loginLink)
 }
 
-async function api(url, body) {
+async function api(url, body, method = body ? 'POST' : 'GET') {
     const headers = {Accept: 'application/json'}
     if (body) headers['Content-Type'] = 'application/json'
     if (account) headers.Authorization = 'Token ' + account.token
     let response
     try {
         response = await fetch(url, {
-            method: body ? 'POST' : 'GET',
+            method,
             headers,
             body: body ? JSON.stringify(body) : undefined,
             cache: 'no-store',
@@ -127,6 +127,7 @@ async function api(url, body) {
         throw new Error(tr('Serverga ulanib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.'))
     }
     if (response.status === 204) return
+    if (method === 'DELETE' && response.status === 404) return 'missing'
     if (response.status === 401 && account) {
         toLogin()
         throw new Error(tr('Qayta kiring.'))
@@ -245,6 +246,39 @@ function recordsNotice(title, text, label, href) {
     list.replaceChildren(box)
 }
 
+function confirmRemoval(record) {
+    const dialog = $('#delete-dialog')
+    const cancel = $('#cancel-delete')
+    const submit = $('#confirm-delete')
+    const warning = $('#delete-error')
+    $('#delete-name').textContent = record.analysis.summary
+    warning.textContent = ''
+    cancel.onclick = () => dialog.close()
+    dialog.oncancel = event => {
+        if (submit.disabled) event.preventDefault()
+    }
+    submit.onclick = async () => {
+        if (submit.disabled) return
+        submit.disabled = cancel.disabled = true
+        submit.textContent = tr('O‘chirilmoqda…')
+        warning.textContent = ''
+        try {
+            const status = await api('/api/history/' + record.id + '/', undefined, 'DELETE')
+            records = records.filter(item => item.id !== record.id)
+            dialog.close()
+            renderRecords()
+            $('#search').focus({preventScroll: true})
+            notify(status === 'missing' ? tr('Tahlil topilmadi.') : tr('Tahlil o‘chirildi.'))
+        } catch (error) {
+            warning.textContent = error.message
+        } finally {
+            submit.disabled = cancel.disabled = false
+            submit.textContent = tr('O‘chirish')
+        }
+    }
+    dialog.showModal()
+}
+
 function renderRecords() {
     const normalize = value => value.toLowerCase().replace(/[‘’ʻʼ']/g, '')
     const query = normalize($('#search')?.value.trim() || '')
@@ -278,8 +312,15 @@ function renderRecords() {
         const time = node('time', dates.format(new Date(record.created_at)))
         time.dateTime = record.created_at
         link.append(tile, text, time)
-        link.insertAdjacentHTML('beforeend',icon('next'))
-        list.append(link)
+        const row = node('div', '', 'history-row')
+        const remove = node('button', '', 'remove-record')
+        remove.innerHTML = icon('trash')
+        remove.title = tr('O‘chirish')
+        remove.setAttribute('aria-label', remove.title + ' · ' + record.analysis.summary)
+        remove.setAttribute('aria-haspopup', 'dialog')
+        remove.onclick = () => confirmRemoval(record)
+        row.append(link, remove)
+        list.append(row)
     }
 }
 

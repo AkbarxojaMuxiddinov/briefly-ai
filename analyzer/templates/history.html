@@ -54,6 +54,16 @@
         <div class="records" id="records" aria-live="polite"></div>
         <p class="footnote" id="total" role="status"></p>
     </main>
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-name delete-warning">
+        <h2 id="delete-title">Tahlil o‘chirilsinmi?</h2>
+        <strong id="delete-name"></strong>
+        <p id="delete-warning">Tahlil va unga bog‘langan barcha javoblar butunlay o‘chadi.</p>
+        <p id="delete-error" role="alert"></p>
+        <div class="delete-actions">
+            <button id="cancel-delete" autofocus>Bekor qilish</button>
+            <button id="confirm-delete">O‘chirish</button>
+        </div>
+    </dialog>
     <div class="toast" role="status" hidden></div>
 </body>
 </html>

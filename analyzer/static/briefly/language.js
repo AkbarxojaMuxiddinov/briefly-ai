@@ -1,5 +1,12 @@
 const language = localStorage.getItem('briefly.language') === 'ru' ? 'ru' : 'uz'
 const russian = {
+    "Tahlil o‘chirilsinmi?": "Удалить анализ?",
+    "Tahlil va unga bog‘langan barcha javoblar butunlay o‘chadi.": "Анализ и все связанные с ним ответы будут удалены безвозвратно.",
+    "Bekor qilish": "Отмена",
+    "O‘chirish": "Удалить",
+    "O‘chirilmoqda…": "Удаление…",
+    "Tahlil o‘chirildi.": "Анализ удалён.",
+    "Tahlil topilmadi.": "Анализ не найден.",
     "Mijozning yangi javobi": "Новый ответ клиента",
     "AI javobni dastlabki tahlil bilan solishtiradi.": "ИИ сравнит ответ с исходным анализом.",
     "Javob qo‘shish": "Добавить ответ",
