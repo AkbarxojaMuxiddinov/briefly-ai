@@ -23,3 +23,7 @@ Django · Django REST Framework · Google Gemini API · PostgreSQL · HTML, CSS 
 5. Open http://127.0.0.1:8000 and create an account.
 
 Local development uses SQLite. The hosted version uses PostgreSQL through `DATABASE_URL`. Messages submitted for analysis are sent to Google Gemini.
+
+## Tests
+
+Run `python manage.py test analyzer`. The tests cover private history, deletion permissions and saving an analysis to the signed-in user's account. The Gemini response is mocked.
